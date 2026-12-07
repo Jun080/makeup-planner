@@ -146,10 +146,10 @@ export function Today({
             p.on_insta !== undefined && (p.status === 'pret' || (p.status === 'publie' && !(p.on_insta && p.on_tiktok)))
           const done = p.status === 'publie' && (p.on_insta === undefined || (p.on_insta && p.on_tiktok))
           return (
-            <article key={p.id} className={`hero ${done ? 'done' : ''}`} onClick={() => onOpen(p)}>
+            <article key={p.id} className={`hero ${done ? 'done' : ''}`}>
               <Thumb urls={p.photos} icon={pubIcon(p)} className="hero-thumb" />
               <div className="hero-body">
-                <strong>{p.displayTitle}</strong>
+                <button type="button" className="stretch" onClick={() => onOpen(p)}>{p.displayTitle}</button>
                 <small>{PUB_KINDS[p.kind]}</small>
                 <span className={`badge status-${p.status}`}>{STATUSES[p.status]}</span>
               </div>
@@ -163,12 +163,9 @@ export function Today({
                         key={n}
                         className={`hero-action ${on ? '' : 'primary'}`}
                         disabled={on}
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          onPosted(p, n)
-                        }}
+                        onClick={() => onPosted(p, n)}
                       >
-                        {on ? `${name} ✓` : p.status === 'publie' ? `Aussi sur ${name}` : `Publié sur ${name}`}
+                        {on ? <>{name} <span aria-hidden="true">✓</span><span className="sr-only"> : publié</span></> : p.status === 'publie' ? `Aussi sur ${name}` : `Publié sur ${name}`}
                       </button>
                     )
                   })}
@@ -177,10 +174,8 @@ export function Today({
                 next && (
                   <button
                     className="primary hero-action"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      onAdvance(p, next)
-                    }}
+                    aria-label={next === 'publie' ? undefined : `Passer à l’étape ${STATUSES[next]}`}
+                    onClick={() => onAdvance(p, next)}
                   >
                     {next === 'publie' ? 'Marquer publié' : `→ ${STATUSES[next]}`}
                   </button>
@@ -261,7 +256,7 @@ export function Today({
             <div key={p.id} className="train-row">
               <PubLine pub={p} onOpen={() => onOpen(p)} detail={when(p)} compact />
               {next && (
-                <button className="advance-mini" onClick={() => onAdvance(p, next)} aria-label={`Passer à ${STATUSES[next]}`}>
+                <button className="advance-mini" onClick={() => onAdvance(p, next)} aria-label={`Passer à l’étape ${STATUSES[next]}`}>
                   → {STATUSES[next]}
                 </button>
               )}
@@ -274,7 +269,7 @@ export function Today({
       {/* 4 · À rattraper */}
       {late.length > 0 && (
         <section>
-          <button className="late-banner" onClick={() => setShowLate(!showLate)}>
+          <button className="late-banner" onClick={() => setShowLate(!showLate)} aria-expanded={showLate}>
             <span>{late.length} post{late.length > 1 ? 's' : ''} à rattraper</span>
             <ChevronDown size={20} className={showLate ? 'flip' : ''} />
           </button>
@@ -292,7 +287,7 @@ export function Today({
         <h2>Ta réserve</h2>
         <div className="tiles">
           {(Object.keys(reserveLists) as ReserveTab[]).map((k) => (
-            <button key={k} className={`tile ${reserveTab === k ? 'on' : ''}`} onClick={() => setReserveTab(reserveTab === k ? null : k)}>
+            <button key={k} className={`tile ${reserveTab === k ? 'on' : ''}`} onClick={() => setReserveTab(reserveTab === k ? null : k)} aria-expanded={reserveTab === k}>
               <strong>{reserveLists[k].length}</strong>
               <small>{reserveLabels[k]}</small>
             </button>

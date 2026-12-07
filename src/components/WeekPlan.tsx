@@ -56,7 +56,7 @@ export function WeekPlan({
       {tracked.length > 0 && (
         <p className={`week-progress ${published === tracked.length ? 'done' : ''}`}>
           {posting ? `Rêve n°${posting.no}` : 'Cette semaine'} : {published}/{tracked.length} posté{published > 1 ? 's' : ''}
-          {published === tracked.length && ' ✦'}
+          {published === tracked.length && <span aria-hidden="true"> ✦</span>}
         </p>
       )}
 

@@ -5,11 +5,11 @@ import type { Makeup } from '../types'
 
 export function MakeupCard({ makeup, onOpen }: { makeup: Makeup; onOpen: () => void }) {
   return (
-    <article className={`card with-thumb ${makeup.abandoned_at ? 'abandoned' : ''}`} onClick={onOpen}>
+    <article className={`card with-thumb ${makeup.abandoned_at ? 'abandoned' : ''}`}>
       <Thumb urls={[makeup.photo_url]} icon={CATEGORY_INFO[makeup.category].icon} />
       <div className="card-body">
         <div className="card-top">
-          <strong>{makeup.title}</strong>
+          <button type="button" className="stretch" onClick={onOpen}>{makeup.title}</button>
           {makeup.abandoned_at ? (
             <span className="badge">Abandonné</span>
           ) : (

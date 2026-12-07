@@ -12,13 +12,13 @@ export function Products({ products, onChanged }: { products: Product[]; onChang
   return (
     <div>
       <div className="row">
-        <input className="search" placeholder="Rechercher un produit…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input type="search" className="search" aria-label="Rechercher un produit" placeholder="Rechercher un produit…" value={q} onChange={(e) => setQ(e.target.value)} />
         <button className="primary" onClick={() => setEditing('new')}>+ Produit</button>
       </div>
       {list.map((p) => (
-        <article key={p.id} className="card" onClick={() => setEditing(p)}>
+        <article key={p.id} className="card">
           <div className="card-top">
-            <strong>{p.brand} — {p.name || p.product}</strong>
+            <button type="button" className="stretch" onClick={() => setEditing(p)}>{p.brand} — {p.name || p.product}</button>
             {p.is_pr && <span className="badge">PR</span>}
           </div>
           <div className="card-meta">

@@ -7,7 +7,9 @@ import { PubCard } from './PubCard'
 import { isLate, MiniThumb } from './PubBits'
 import { TaskGroupLabel, TaskList } from './TaskList'
 
-const WEEKDAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
+const WEEKDAYS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']
+const longDate = (iso: string) =>
+  new Date(iso + 'T00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
 const VIEW_KEY = 'calendar-view'
 
 type View = 'week' | 'month'
@@ -96,7 +98,7 @@ export function CalendarView({
         <ViewSwitch view={view} onChange={changeView} />
         <div className="cal-header">
           <button onClick={() => setAnchor(addDays(monday, -7))} aria-label="Semaine précédente">‹</button>
-          <button className="link" onClick={() => setAnchor(new Date())}><strong>{range}</strong></button>
+          <button className="link" onClick={() => setAnchor(new Date())} aria-label={`${range}, revenir à cette semaine`}><strong>{range}</strong></button>
           <button onClick={() => setAnchor(addDays(monday, 7))} aria-label="Semaine suivante">›</button>
         </div>
 
@@ -108,8 +110,14 @@ export function CalendarView({
             const tasks = tasksOf(iso)
             const d = new Date(iso + 'T00:00')
             return (
-              <div key={iso} className={`agenda-day ${iso === today ? 'today' : ''} ${iso < today ? 'past' : ''}`}>
-                <div className="agenda-date">
+              <div
+                key={iso}
+                className={`agenda-day ${iso === today ? 'today' : ''} ${iso < today ? 'past' : ''}`}
+                role="group"
+                aria-label={`${longDate(iso)}${iso === today ? ', aujourd’hui' : ''}`}
+                aria-current={iso === today ? 'date' : undefined}
+              >
+                <div className="agenda-date" aria-hidden="true">
                   <small>{d.toLocaleDateString('fr-FR', { weekday: 'short' })}</small>
                   <strong>{d.getDate()}</strong>
                 </div>
@@ -144,13 +152,19 @@ export function CalendarView({
       <ViewSwitch view={view} onChange={changeView} />
       <div className="cal-header">
         <button onClick={() => setAnchor(new Date(month.getFullYear(), month.getMonth() - 1, 1))} aria-label="Mois précédent">‹</button>
-        <button className="link" onClick={() => setAnchor(new Date())}>
+        <button
+          className="link"
+          onClick={() => setAnchor(new Date())}
+          aria-label={`${month.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}, revenir à ce mois`}
+        >
           <strong>{month.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}</strong>
         </button>
         <button onClick={() => setAnchor(new Date(month.getFullYear(), month.getMonth() + 1, 1))} aria-label="Mois suivant">›</button>
       </div>
       <div className="cal-grid">
-        {WEEKDAYS.map((w, i) => <div key={i} className="cal-weekday">{w}</div>)}
+        {WEEKDAYS.map((w) => (
+          <div key={w} className="cal-weekday" aria-hidden="true">{w[0].toUpperCase()}</div>
+        ))}
         {cells.map((iso, i) => {
           if (!iso) return <div key={`e${i}`} />
           const list = dayPubs(iso)
@@ -160,6 +174,14 @@ export function CalendarView({
               key={iso}
               className={`cal-day ${iso === today ? 'today' : ''} ${iso === selected ? 'selected' : ''} ${late ? 'late' : ''} ${iso < today ? 'past' : ''}`}
               onClick={() => setSelected(iso)}
+              aria-pressed={iso === selected}
+              aria-current={iso === today ? 'date' : undefined}
+              aria-label={[
+                longDate(iso),
+                iso === today && 'aujourd’hui',
+                list.length ? `${list.length} post${list.length > 1 ? 's' : ''}` : 'aucun post',
+                late && 'en retard',
+              ].filter(Boolean).join(', ')}
             >
               <span className="cal-num">{Number(iso.slice(8))}</span>
               <span className="cal-thumbs">
@@ -173,7 +195,7 @@ export function CalendarView({
       <Legend />
       <WeekDreams iso={selected} dreams={dreams} onOpenDream={onOpenDream} />
       <section>
-        <h2>{new Date(selected + 'T00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</h2>
+        <h2 aria-live="polite">{longDate(selected)}</h2>
         {selectedList.length > 0 && <TaskGroupLabel group="post" />}
         {selectedList.map((p) => (
           <PubCard key={p.id} pub={p} onOpen={() => onOpen(p)} onAdvance={(s) => onAdvance(p, s)} />
@@ -192,18 +214,18 @@ export function CalendarView({
 
 function ViewSwitch({ view, onChange }: { view: View; onChange: (v: View) => void }) {
   return (
-    <div className="segmented">
-      <button className={view === 'week' ? 'on' : ''} onClick={() => onChange('week')}>Semaine</button>
-      <button className={view === 'month' ? 'on' : ''} onClick={() => onChange('month')}>Mois</button>
+    <div className="segmented" role="group" aria-label="Affichage du calendrier">
+      <button className={view === 'week' ? 'on' : ''} aria-pressed={view === 'week'} onClick={() => onChange('week')}>Semaine</button>
+      <button className={view === 'month' ? 'on' : ''} aria-pressed={view === 'month'} onClick={() => onChange('month')}>Mois</button>
     </div>
   )
 }
 
 export function Legend() {
   return (
-    <div className="legend">
+    <div className="legend" role="note" aria-label="Légende des couleurs d’étape">
       {STATUS_ORDER.map((s) => (
-        <span key={s}><i className={`dot status-${s}`} /> {STATUSES[s]}</span>
+        <span key={s}><i className={`dot status-${s}`} aria-hidden="true" /> {STATUSES[s]}</span>
       ))}
     </div>
   )
@@ -215,7 +237,7 @@ function WeekDreams({ iso, dreams, onOpenDream }: { iso: string; dreams: Dream[]
   const { posting, shooting } = weekDreams(iso, dreams)
   if (!posting && !shooting) return null
   return (
-    <div className="week-dreams">
+    <div className="week-dreams" role="group" aria-label="Rêves de la semaine">
       {posting && (
         <button onClick={() => onOpenDream(posting)}>
           <small>On poste</small> {dreamLabel(posting)}

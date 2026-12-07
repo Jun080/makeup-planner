@@ -28,11 +28,11 @@ export function PubCard({
   }
 
   return (
-    <article className={`card with-thumb ${late ? 'late' : ''}`} onClick={onOpen}>
+    <article className={`card with-thumb ${late ? 'late' : ''}`}>
       <Thumb urls={pub.photos} icon={pubIcon(pub)} />
       <div className="card-body">
         <div className="card-top">
-          <strong>{pub.displayTitle}</strong>
+          <button type="button" className="stretch" onClick={onOpen}>{pub.displayTitle}</button>
           <span className={`badge status-${pub.status}`}>{STATUSES[pub.status]}</span>
         </div>
         <div className="card-meta">
@@ -53,10 +53,8 @@ export function PubCard({
         {onAdvance && next && (
           <button
             className="advance"
-            onClick={(e) => {
-              e.stopPropagation()
-              onAdvance(next)
-            }}
+            aria-label={`Passer à l’étape ${STATUSES[next]}`}
+            onClick={() => onAdvance(next)}
           >
             → {STATUSES[next]}
           </button>

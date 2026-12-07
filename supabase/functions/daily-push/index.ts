@@ -33,7 +33,7 @@ type Pub = {
   stats_at?: string | null
 }
 type Dream = { no: number; theme: string | null; shoot_week: string }
-type Shoot = { title: string; abandoned_at: string | null; publications: { status: string }[] }
+type Shoot = { title: string; date: string; abandoned_at: string | null; publications: { status: string; date: string | null }[] }
 type Theme = { name: string; used_at: string | null }
 type Message = { title: string; body: string; tag: string; url: string }
 
@@ -110,9 +110,11 @@ function morning(pubs: Pub[], shoots: Shoot[], dreams: Dream[], themes: Theme[])
     lines.push('📤 À poster : ' + toPost.map((p) => `${label(p)} (${p.status === 'pret' ? 'prêt' : `pas prêt : ${STATUSES[p.status]}`})`).join(', '))
   }
 
-  // Makeups du jour : à tourner (une publication « À faire »), ou look du jour sans publication (story, ex. calendrier)
+  // Makeups du jour : à tourner (une publication « À faire »), ou look du jour sans publication (story).
+  // Pas rappelé s'il est posté le jour même (calendrier de décembre) : la ligne « À poster » suffit.
   const shoot = shoots
-    .filter((m) => !m.abandoned_at && (!m.publications.length || m.publications.some((p) => p.status === 'a_faire')))
+    .filter((m) => !m.abandoned_at && !m.publications.some((p) => p.date === m.date))
+    .filter((m) => !m.publications.length || m.publications.some((p) => p.status === 'a_faire'))
     .map((m) => (m.publications.length ? m.title : `${m.title} (look du jour : photo, clip, story)`))
   if (shoot.length) lines.push('🎬 À tourner : ' + shoot.join(', '))
 
@@ -194,7 +196,7 @@ Deno.serve(async (req) => {
     const { data: themes } = await db.from('theme_ideas').select('name, used_at').eq('user_id', userId).order('created_at')
     const { data: shoots } = await db
       .from('makeups')
-      .select('title, abandoned_at, publications!publications_makeup_id_fkey(status)')
+      .select('title, date, abandoned_at, publications!publications_makeup_id_fkey(status, date)')
       .eq('user_id', userId)
       .eq('date', parisDate())
     // Les contenus et récaps abandonnés sont ignorés

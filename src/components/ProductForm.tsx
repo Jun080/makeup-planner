@@ -60,7 +60,7 @@ export function ProductForm({
       <label>Nom<input value={name} onChange={(e) => setName(e.target.value)} placeholder="ex : Nude Obsessions" /></label>
       <label>Couleur<input value={color} onChange={(e) => setColor(e.target.value)} placeholder="ex : Rose, Marron" /></label>
       <label className="check"><input type="checkbox" checked={isPr} onChange={(e) => setIsPr(e.target.checked)} /> PR / offert</label>
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
       <div className="actions">
         {initial && <button type="button" className="danger" onClick={remove}>Supprimer</button>}
         <button type="button" onClick={onCancel}>Annuler</button>
