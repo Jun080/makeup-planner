@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { Camera, Lightbulb, MessageCircle, Send } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { Task } from '../agenda'
@@ -14,11 +15,11 @@ const GROUPS: { id: 'post' | 'shoot' | 'other'; label: string; icon: LucideIcon 
 ]
 
 /** Étiquette d'un groupe de la journée : « À poster », « À tourner », « Stories & prépa ». */
-export function TaskGroupLabel({ group }: { group: (typeof GROUPS)[number]['id'] }) {
+export function TaskGroupLabel({ group, id }: { group: (typeof GROUPS)[number]['id']; id?: string }) {
   const g = GROUPS.find((x) => x.id === group)!
   const Icon = g.icon
   return (
-    <span className={`task-group-label label-${g.id}`}>
+    <span id={id} className={`task-group-label label-${g.id}`}>
       <Icon size={12} strokeWidth={2.5} />
       {g.label}
     </span>
@@ -43,6 +44,7 @@ export function TaskList({
   onNewDream?: () => void
 }) {
   const groupOf = (t: Task) => (t.type === 'post' ? 'post' : t.type === 'shoot' ? 'shoot' : 'other')
+  const uid = useId()
 
   return (
     <>
@@ -50,8 +52,8 @@ export function TaskList({
         const list = tasks.filter((t) => groupOf(t) === g.id)
         if (!list.length) return null
         return (
-          <div key={g.id} className={`task-group group-${g.id}`}>
-            <TaskGroupLabel group={g.id} />
+          <div key={g.id} className={`task-group group-${g.id}`} role="group" aria-labelledby={`${uid}-${g.id}`}>
+            <TaskGroupLabel group={g.id} id={`${uid}-${g.id}`} />
             {list.map((t, i) => {
               if (t.type === 'post') {
                 const issue = deadlineIssue(t.pub)
@@ -66,14 +68,20 @@ export function TaskList({
                     : t.create
                       ? onNewDream
                       : undefined
-              return (
-                <button key={`${t.type}-${i}`} className={`task-line task-${t.type}`} onClick={open} disabled={!open}>
+              const body = (
+                <>
                   <span className="task-icon"><Icon size={16} /></span>
                   <span className="task-text">
                     <strong>{t.text}</strong>
                     {t.hint && <small>{t.hint}</small>}
                   </span>
-                </button>
+                </>
+              )
+              // Sans action (simple rappel) : un texte, pas un bouton grisé
+              return open ? (
+                <button key={`${t.type}-${i}`} className={`task-line task-${t.type}`} onClick={open}>{body}</button>
+              ) : (
+                <div key={`${t.type}-${i}`} className={`task-line task-${t.type}`}>{body}</div>
               )
             })}
           </div>

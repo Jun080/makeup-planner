@@ -50,33 +50,33 @@ export function Search({
 
   return (
     <div>
-      <input className="search" placeholder="Rechercher un makeup, un swatch, un unboxing…" value={q} onChange={(e) => setQ(e.target.value)} />
+      <input type="search" className="search" aria-label="Rechercher un makeup, un swatch, un unboxing" placeholder="Rechercher un makeup, un swatch, un unboxing…" value={q} onChange={(e) => setQ(e.target.value)} />
       <div className="filters">
-        <select value={color} onChange={(e) => setColor(e.target.value)}>
+        <select aria-label="Filtrer par couleur" value={color} onChange={(e) => setColor(e.target.value)}>
           <option value="">Couleur</option>
           {colors.map((c) => <option key={c}>{c}</option>)}
         </select>
-        <select value={brand} onChange={(e) => setBrand(e.target.value)}>
+        <select aria-label="Filtrer par marque" value={brand} onChange={(e) => setBrand(e.target.value)}>
           <option value="">Marque</option>
           {brands.map((b) => <option key={b}>{b}</option>)}
         </select>
-        <select value={type} onChange={(e) => setType(e.target.value)}>
+        <select aria-label="Filtrer par type" value={type} onChange={(e) => setType(e.target.value)}>
           <option value="">Type</option>
           {Object.entries(CATEGORIES).map(([k, v]) => <option key={k} value={`cat:${k}`}>{v}</option>)}
           {Object.entries(PUB_KINDS).map(([k, v]) => <option key={k} value={`pub:${k}`}>Avec {v}</option>)}
         </select>
-        <select value={collab} onChange={(e) => setCollab(e.target.value)}>
+        <select aria-label="Filtrer par collab" value={collab} onChange={(e) => setCollab(e.target.value)}>
           <option value="">Collab</option>
           <option value="oui">Avec collab</option>
           <option value="non">Sans collab</option>
           {collabs.map((c) => <option key={c} value={`@${c}`}>{c}</option>)}
         </select>
       </div>
-      <div className="segmented">
-        <button className={showAbandoned ? '' : 'on'} onClick={() => setShowAbandoned(false)}>En cours</button>
-        <button className={showAbandoned ? 'on' : ''} onClick={() => setShowAbandoned(true)}>Abandonnés</button>
+      <div className="segmented" role="group" aria-label="Contenus affichés">
+        <button className={showAbandoned ? '' : 'on'} aria-pressed={!showAbandoned} onClick={() => setShowAbandoned(false)}>En cours</button>
+        <button className={showAbandoned ? 'on' : ''} aria-pressed={showAbandoned} onClick={() => setShowAbandoned(true)}>Abandonnés</button>
       </div>
-      <p className="muted">{results.length} résultat{results.length > 1 ? 's' : ''}</p>
+      <p className="muted" role="status">{results.length} résultat{results.length > 1 ? 's' : ''}</p>
       {results.map((m) => <MakeupCard key={m.id} makeup={m} onOpen={() => onOpen(m)} />)}
     </div>
   )

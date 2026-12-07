@@ -74,6 +74,11 @@ export default function App() {
     return () => data.subscription.unsubscribe()
   }, [])
 
+  // Titre de l'onglet : le lecteur d'écran annonce la section ouverte
+  useEffect(() => {
+    document.title = `${TABS.find((t) => t.id === tab)?.label} · Makeup Planner`
+  }, [tab])
+
   const reload = useCallback(async () => {
     try {
       const data = await fetchAll()
@@ -139,7 +144,7 @@ export default function App() {
       </div>
     )
   }
-  if (session === undefined) return <p className="empty">Chargement…</p>
+  if (session === undefined) return <p className="empty" role="status">Chargement…</p>
   if (!session) return <Login />
 
   const open = (m: Makeup) => setDraft(m)
@@ -151,6 +156,7 @@ export default function App() {
 
   return (
     <div className="app">
+      <a className="skip-link" href="#contenu">Aller au contenu</a>
       <header className="topbar">
         <div>
           {tab === 'today' ? (
@@ -176,8 +182,8 @@ export default function App() {
         </div>
       </header>
 
-      <main>
-        {error && <p className="error">{error}</p>}
+      <main id="contenu" tabIndex={-1}>
+        {error && <p className="error" role="alert">{error}</p>}
         {tab === 'today' && (
           <Today
             pubs={pubs}
@@ -235,14 +241,20 @@ export default function App() {
       </main>
 
       {tab !== 'products' && tab !== 'ideas' && tab !== 'stats' && (
-        <button className="fab" onClick={() => setChoosing({})} aria-label="Ajouter">
+        <button className="fab" onClick={() => setChoosing({})} aria-label="Ajouter un contenu">
           <Plus size={28} strokeWidth={2.2} />
         </button>
       )}
 
-      <nav className="tabbar">
+      <nav className="tabbar" aria-label="Sections">
         {TABS.map((t) => (
-          <button key={t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)} aria-label={t.label}>
+          <button
+            key={t.id}
+            className={tab === t.id ? 'on' : ''}
+            onClick={() => setTab(t.id)}
+            aria-label={t.label}
+            aria-current={tab === t.id ? 'page' : undefined}
+          >
             <t.icon size={20} strokeWidth={tab === t.id ? 2.2 : 1.8} />
             {tab === t.id && <small>{t.label}</small>}
           </button>

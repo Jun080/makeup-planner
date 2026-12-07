@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useDialog } from '../dialog'
 
 type Options = {
   title: string
@@ -31,28 +32,36 @@ export function ConfirmHost() {
     }
   }, [])
 
-  useEffect(() => {
-    if (!req) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close(false)
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  })
-
   if (!req) return null
+  return <ConfirmDialog req={req} onDone={() => setReq(null)} />
+}
 
+function ConfirmDialog({ req, onDone }: { req: Request; onDone: () => void }) {
+  const ref = useRef<HTMLDivElement>(null)
   function close(ok: boolean) {
-    req?.resolve(ok)
-    setReq(null)
+    req.resolve(ok)
+    onDone()
   }
+  useDialog(ref, () => close(false))
 
   return createPortal(
     <div className="confirm-backdrop" onClick={() => close(false)}>
-      <div className="confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" onClick={(e) => e.stopPropagation()}>
+      <div
+        ref={ref}
+        className="confirm"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="confirm-title"
+        aria-describedby={req.message ? 'confirm-message' : undefined}
+        tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}
+      >
         <h2 id="confirm-title">{req.title}</h2>
-        {req.message && <p>{req.message}</p>}
+        {req.message && <p id="confirm-message">{req.message}</p>}
         <div className="confirm-actions">
-          <button onClick={() => close(false)}>Annuler</button>
-          <button className={req.danger ? 'primary danger-fill' : 'primary'} onClick={() => close(true)} autoFocus>
+          {/* Suppression : le focus part sur « Annuler », pour ne rien effacer d'un appui sur Entrée */}
+          <button onClick={() => close(false)} data-autofocus={req.danger || undefined}>Annuler</button>
+          <button className={req.danger ? 'primary danger-fill' : 'primary'} onClick={() => close(true)} data-autofocus={!req.danger || undefined}>
             {req.confirmLabel ?? 'Confirmer'}
           </button>
         </div>

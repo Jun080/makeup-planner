@@ -31,11 +31,11 @@ export function PlanSheet({
         <>
           <p className="muted">Publications en réserve :</p>
           {reserve.map((p) => (
-            <article key={p.id} className="card with-thumb" onClick={() => onPick(p)}>
+            <article key={p.id} className="card with-thumb">
               <Thumb urls={p.photos} icon={pubIcon(p)} />
               <div className="card-body">
                 <div className="card-top">
-                  <strong>{p.displayTitle}</strong>
+                  <button type="button" className="stretch" onClick={() => onPick(p)}>{p.displayTitle}</button>
                   <span className={`badge status-${p.status}`}>{STATUSES[p.status]}</span>
                 </div>
                 <div className="card-meta">

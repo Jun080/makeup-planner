@@ -38,9 +38,14 @@ export function pollThemes(iso: string, themes: ThemeIdea[]) {
   return [free[a].name, free[(a + 1) % free.length].name]
 }
 
-/** Makeup encore à tourner : au moins une publication « À faire », ou aucune (look du jour pour la story, ex. calendrier). */
+/**
+ * Makeup encore à tourner : au moins une publication « À faire », ou aucune (look du jour pour la story).
+ * Pas affiché s'il est posté le jour même (ex. calendrier de décembre) : le post du jour suffit.
+ */
 const toShoot = (m: Makeup) =>
-  !m.abandoned_at && (m.publications.length === 0 || m.publications.some((p) => p.status === 'a_faire'))
+  !m.abandoned_at &&
+  !m.publications.some((p) => p.date === m.date) &&
+  (m.publications.length === 0 || m.publications.some((p) => p.status === 'a_faire'))
 
 export function dayTasks(iso: string, pubs: Pub[], makeups: Makeup[], dreams: Dream[], themes: ThemeIdea[] = []): Task[] {
   const tasks: Task[] = pubs.filter((p) => p.date === iso).map((pub) => ({ type: 'post' as const, pub }))

@@ -72,16 +72,16 @@ export function StatsView({ pubs, dreams, onEdit }: { pubs: Pub[]; dreams: Dream
         </section>
       )}
 
-      <div className="segmented">
+      <div className="segmented" role="group" aria-label="Période">
         {([30, 90, 0] as Period[]).map((p) => (
-          <button key={p} className={period === p ? 'on' : ''} onClick={() => setPeriod(p)}>
+          <button key={p} className={period === p ? 'on' : ''} aria-pressed={period === p} onClick={() => setPeriod(p)}>
             {p ? `${p} jours` : 'Tout'}
           </button>
         ))}
       </div>
-      <div className="segmented">
+      <div className="segmented" role="group" aria-label="Réseau">
         {[{ id: 'all' as const, label: 'Les deux' }, ...NETS].map((n) => (
-          <button key={n.id} className={net === n.id ? 'on' : ''} onClick={() => setNet(n.id)}>
+          <button key={n.id} className={net === n.id ? 'on' : ''} aria-pressed={net === n.id} onClick={() => setNet(n.id)}>
             {n.label}
           </button>
         ))}
@@ -141,20 +141,20 @@ function StatsTable({ title, rows }: { title: string; rows: Row[] }) {
     <section>
       <h2>{title}</h2>
       <p className="muted">Classé par abonnés gagnés pour 1 000 vues.</p>
-      <div className="stats-table">
-        <div className="stats-row head">
-          <span />
-          <span>Vues moy.</span>
-          <span>Abo. / 1 000 vues</span>
+      <div className="stats-table" role="table" aria-label={title}>
+        <div className="stats-row head" role="row">
+          <span role="columnheader"><span className="sr-only">{title.replace(/^Par /, '')}</span></span>
+          <span role="columnheader"><abbr title="Vues moyennes">Vues moy.</abbr></span>
+          <span role="columnheader"><abbr title="Abonnés gagnés pour 1 000 vues">Abo. / 1 000 vues</abbr></span>
         </div>
         {rows.map((r) => (
-          <div key={r.key} className="stats-row">
-            <span>
+          <div key={r.key} className="stats-row" role="row">
+            <span role="rowheader">
               <strong>{r.key}</strong>
               <small>{r.n} post{r.n > 1 ? 's' : ''} · {fmt(r.follows)} abonnés · {fmt(r.saves)} enreg.</small>
             </span>
-            <span>{fmt(Math.round(r.views / r.n))}</span>
-            <span><strong>{conv(r.follows, r.views)}</strong></span>
+            <span role="cell">{fmt(Math.round(r.views / r.n))}</span>
+            <span role="cell"><strong>{conv(r.follows, r.views)}</strong></span>
           </div>
         ))}
       </div>

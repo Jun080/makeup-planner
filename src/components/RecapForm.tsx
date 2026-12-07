@@ -146,20 +146,20 @@ export function RecapForm({
         <div className="recap-picker">
           {list.map((m) => (
             <label key={m.id} className={`recap-item ${selected.includes(m.id) ? 'on' : ''}`}>
-              <input type="checkbox" checked={selected.includes(m.id)} onChange={() => toggle(m.id)} hidden />
+              <input type="checkbox" className="sr-only" checked={selected.includes(m.id)} onChange={() => toggle(m.id)} />
               <Thumb urls={[m.photo_url]} icon={CATEGORY_INFO[m.category].icon} />
               <span>
                 <strong>{m.title}</strong>
                 <small>{formatDate(m.date)}</small>
               </span>
-              <span className="recap-check">{selected.includes(m.id) && <Check size={14} strokeWidth={3} />}</span>
+              <span className="recap-check" aria-hidden="true">{selected.includes(m.id) && <Check size={14} strokeWidth={3} />}</span>
             </label>
           ))}
           {!list.length && <p className="muted">Rien ce mois-ci.</p>}
         </div>
       </fieldset>
 
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
       {initial.id && !initial.abandoned_at && (
         <button type="button" className="abandon-btn" onClick={toggleAbandon}>Abandonner ce récap</button>
       )}

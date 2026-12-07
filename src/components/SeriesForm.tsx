@@ -156,7 +156,7 @@ export function SeriesForm({ onSaved, onCancel }: { onSaved: () => void; onCance
         <p className="muted">Chaque look est créé « À faire », avec un tournage prévu la veille. Tu peux tout ajuster ensuite.</p>
       </fieldset>
 
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
       <div className="actions">
         <button type="button" onClick={onCancel}>Annuler</button>
         <button type="button" className="primary" disabled={saving || !episodes.length || !name.trim()} onClick={create}>

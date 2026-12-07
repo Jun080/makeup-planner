@@ -17,6 +17,7 @@ export function Login() {
   }
 
   return (
+    <main>
     <form className="login" onSubmit={submit}>
       <h1>Makeup Planner</h1>
       <label>
@@ -27,8 +28,9 @@ export function Login() {
         Mot de passe
         <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
       </label>
-      {error && <p className="error">{error}</p>}
-      <button className="primary" disabled={loading}>{loading ? 'Connexion…' : 'Se connecter'}</button>
+      {error && <p className="error" role="alert">{error}</p>}
+      <button className="primary" disabled={loading} aria-busy={loading}>{loading ? 'Connexion…' : 'Se connecter'}</button>
     </form>
+    </main>
   )
 }

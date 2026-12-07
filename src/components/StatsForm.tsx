@@ -44,8 +44,8 @@ export function StatsForm({ pub, onSave, onCancel }: { pub: Pub; onSave: (patch:
         <legend>En ligne sur</legend>
         <div className="segmented networks">
           {NETS.map((n) => (
-            <button key={n.id} type="button" className={online[n.id] ? 'on' : ''} onClick={() => setOnline({ ...online, [n.id]: !online[n.id] })}>
-              {n.label} {online[n.id] && '✓'}
+            <button key={n.id} type="button" className={online[n.id] ? 'on' : ''} aria-pressed={online[n.id]} onClick={() => setOnline({ ...online, [n.id]: !online[n.id] })}>
+              {n.label} {online[n.id] && <span aria-hidden="true">✓</span>}
             </button>
           ))}
         </div>

@@ -135,9 +135,9 @@ export function DreamForm({
         <input value={theme} onChange={(e) => setTheme(e.target.value)} placeholder="ex : Abysses (laisse vide si le vote n’est pas fini)" />
       </label>
       {themes.some((t) => !t.used_at) && (
-        <div className="chips small-chips">
+        <div className="chips small-chips" role="group" aria-label="Thèmes en réserve">
           {themes.filter((t) => !t.used_at).map((t) => (
-            <button type="button" key={t.id} className={`chip ${theme === t.name ? 'on' : ''}`} onClick={() => setTheme(t.name)}>
+            <button type="button" key={t.id} className={`chip ${theme === t.name ? 'on' : ''}`} aria-pressed={theme === t.name} onClick={() => setTheme(t.name)}>
               {t.name}
             </button>
           ))}
@@ -146,9 +146,9 @@ export function DreamForm({
 
       {isNew ? (
         <>
-          <div className="segmented">
-            <button type="button" className={count === 3 ? 'on' : ''} onClick={() => setCount(3)}>3 makeups</button>
-            <button type="button" className={count === 4 ? 'on' : ''} onClick={() => setCount(4)}>4 makeups</button>
+          <div className="segmented" role="group" aria-label="Nombre de makeups">
+            <button type="button" className={count === 3 ? 'on' : ''} aria-pressed={count === 3} onClick={() => setCount(3)}>3 makeups</button>
+            <button type="button" className={count === 4 ? 'on' : ''} aria-pressed={count === 4} onClick={() => setCount(4)}>4 makeups</button>
           </div>
           <fieldset>
             <legend>Tournage semaine du {formatDate(week)}, posts la semaine suivante</legend>
@@ -193,7 +193,7 @@ export function DreamForm({
         </fieldset>
       )}
 
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
       <div className="actions">
         {!isNew && <button type="button" className="danger" onClick={remove}>Supprimer</button>}
         <button type="button" onClick={onCancel}>Annuler</button>

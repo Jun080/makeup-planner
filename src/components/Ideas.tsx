@@ -17,9 +17,9 @@ export function Ideas({
   const [view, setView] = useState<'themes' | 'looks'>('themes')
   return (
     <div>
-      <div className="segmented">
-        <button className={view === 'themes' ? 'on' : ''} onClick={() => setView('themes')}>Thèmes de rêves</button>
-        <button className={view === 'looks' ? 'on' : ''} onClick={() => setView('looks')}>Looks</button>
+      <div className="segmented" role="group" aria-label="Type d’idées">
+        <button className={view === 'themes' ? 'on' : ''} aria-pressed={view === 'themes'} onClick={() => setView('themes')}>Thèmes de rêves</button>
+        <button className={view === 'looks' ? 'on' : ''} aria-pressed={view === 'looks'} onClick={() => setView('looks')}>Looks</button>
       </div>
       {view === 'themes' ? <Themes themes={themes} onChanged={onChanged} /> : <Looks ideas={ideas} onChanged={onChanged} onConvert={onConvert} />}
     </div>
@@ -55,14 +55,14 @@ function Themes({ themes, onChanged }: { themes: ThemeIdea[]; onChanged: () => P
   return (
     <>
       <form className="form idea-form" onSubmit={add}>
-        <input placeholder="Un thème de rêve : Abysses, Forêt enchantée…" value={name} onChange={(e) => setName(e.target.value)} />
+        <input aria-label="Nouveau thème de rêve" placeholder="Un thème de rêve : Abysses, Forêt enchantée…" value={name} onChange={(e) => setName(e.target.value)} />
         <button className="primary">Ajouter le thème</button>
       </form>
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
       <p className="muted">Chaque vendredi, l’appli t’en propose 2 pour le sondage. Celui qui gagne sort de la liste quand tu crées le rêve.</p>
       <div className="chips">
         {free.map((t) => (
-          <button key={t.id} className="chip" onClick={() => remove(t)} title="Supprimer">{t.name} ×</button>
+          <button key={t.id} className="chip" onClick={() => remove(t)} title="Supprimer" aria-label={`Supprimer le thème ${t.name}`}>{t.name} <span aria-hidden="true">×</span></button>
         ))}
       </div>
       {!free.length && <p className="empty">Pas encore de thème en réserve. Note-les ici dès qu’ils te viennent !</p>}
@@ -95,17 +95,17 @@ function Looks({ ideas, onChanged, onConvert }: { ideas: Idea[]; onChanged: () =
   return (
     <>
       <form className="form idea-form" onSubmit={add}>
-        <input placeholder="Nouvelle idée de look…" value={title} onChange={(e) => setTitle(e.target.value)} />
-        <textarea placeholder="Détails, inspi, produits…" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
+        <input aria-label="Nouvelle idée de look" placeholder="Nouvelle idée de look…" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <textarea aria-label="Détails de l’idée" placeholder="Détails, inspi, produits…" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
         <button className="primary">Ajouter l’idée</button>
       </form>
       {ideas.map((idea) => (
         <article key={idea.id} className="card">
-          <strong>{idea.title}</strong>
+          <h3 className="card-title">{idea.title}</h3>
           {idea.description && <p className="idea-desc">{idea.description}</p>}
           <div className="actions">
-            <button className="danger" onClick={() => remove(idea)}>Supprimer</button>
-            <button className="primary" onClick={() => onConvert(idea)}>→ Planifier</button>
+            <button className="danger" onClick={() => remove(idea)} aria-label={`Supprimer ${idea.title}`}>Supprimer</button>
+            <button className="primary" onClick={() => onConvert(idea)} aria-label={`Planifier ${idea.title}`}>→ Planifier</button>
           </div>
         </article>
       ))}

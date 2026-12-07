@@ -186,9 +186,9 @@ export function MakeupForm({
           <button type="button" className="primary" onClick={toggleAbandon}>Reprendre</button>
         </div>
       )}
-      <div className="chips">
+      <div className="chips" role="group" aria-label="Type de contenu">
         {(Object.keys(CATEGORIES) as Category[]).map((c) => (
-          <button type="button" key={c} className={`chip ${category === c ? 'on' : ''}`} onClick={() => changeCategory(c)}>
+          <button type="button" key={c} className={`chip ${category === c ? 'on' : ''}`} aria-pressed={category === c} onClick={() => changeCategory(c)}>
             {CATEGORIES[c]}
           </button>
         ))}
@@ -198,14 +198,14 @@ export function MakeupForm({
 
       <fieldset>
         <legend>Photo</legend>
-        {preview && <img className="photo-preview" src={preview} alt="" />}
+        {preview && <img className="photo-preview" src={preview} alt={`Photo de ${title.trim() || 'ce contenu'}`} />}
         <div className="chips">
           <label className="chip file-chip">
             <Camera size={16} /> {preview ? 'Changer la photo' : 'Ajouter une photo'}
             <input
               type="file"
               accept="image/*"
-              hidden
+              className="sr-only"
               onChange={(e) => {
                 const file = e.target.files?.[0]
                 if (file) setPhotoChange(file)
@@ -217,6 +217,7 @@ export function MakeupForm({
             <button
               type="button"
               className="chip"
+              aria-label="Retirer la photo"
               onClick={() => {
                 setPhotoChange('removed')
                 setPreview(null)
@@ -235,11 +236,11 @@ export function MakeupForm({
           À poster avant le (facultatif)
           <input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
         </label>
-        <div className="chips small-chips">
+        <div className="chips small-chips" role="group" aria-label="Dates limites rapides">
           {EVENTS.map((ev) => {
             const iso = nextOccurrence(ev.md)
             return (
-              <button type="button" key={ev.md} className={`chip ${deadline === iso ? 'on' : ''}`} onClick={() => setDeadline(iso)}>
+              <button type="button" key={ev.md} className={`chip ${deadline === iso ? 'on' : ''}`} aria-pressed={deadline === iso} onClick={() => setDeadline(iso)}>
                 {ev.label}
               </button>
             )
@@ -263,7 +264,7 @@ export function MakeupForm({
         <legend>Publications ({pubs.length})</legend>
         {pubs.map((p, i) => (
           <div key={p.id ?? `new-${i}`} className="pub-row">
-            <select className="pub-kind" value={p.kind} onChange={(e) => updatePub(i, { kind: e.target.value as MakeupPubKind })}>
+            <select className="pub-kind" aria-label={`Publication ${i + 1} : type`} value={p.kind} onChange={(e) => updatePub(i, { kind: e.target.value as MakeupPubKind })}>
               {MAKEUP_KINDS.map((k) => <option key={k} value={k}>{PUB_KINDS[k]}</option>)}
             </select>
             <input
@@ -271,16 +272,16 @@ export function MakeupForm({
               className="pub-date"
               value={p.date ?? ''}
               onChange={(e) => updatePub(i, { date: e.target.value || null })}
-              aria-label="Date de publication"
+              aria-label={`Publication ${i + 1} : date de publication`}
             />
-            <select className="pub-status" value={p.status} onChange={(e) => updatePub(i, { status: e.target.value as Status })}>
+            <select className="pub-status" aria-label={`Publication ${i + 1} : étape`} value={p.status} onChange={(e) => updatePub(i, { status: e.target.value as Status })}>
               {STATUS_ORDER.map((s) => <option key={s} value={s}>{STATUSES[s]}</option>)}
             </select>
-            <button type="button" className="icon-btn pub-remove" onClick={() => { setPubs(pubs.filter((_, j) => j !== i)); setPubsTouched(true) }} aria-label="Retirer"><X size={18} /></button>
+            <button type="button" className="icon-btn pub-remove" onClick={() => { setPubs(pubs.filter((_, j) => j !== i)); setPubsTouched(true) }} aria-label={`Retirer la publication ${i + 1} (${PUB_KINDS[p.kind]})`}><X size={18} /></button>
           </div>
         ))}
         <p className="muted">Laisse la date vide pour garder la publication en réserve.</p>
-        <div className="chips">
+        <div className="chips" role="group" aria-label="Ajouter une publication">
           {info.withTuto && <button type="button" className="chip" onClick={() => addPub('tuto')}>+ {PUB_KINDS.tuto}</button>}
           <button type="button" className="chip" onClick={() => addPub('photo')}>+ {PUB_KINDS.photo}</button>
           <button type="button" className="chip" onClick={() => addPub('video')}>+ {PUB_KINDS.video}</button>
@@ -317,7 +318,7 @@ export function MakeupForm({
           <input value={hook} onChange={(e) => setHook(e.target.value)} placeholder="Le texte visible dès la 1re seconde" />
         </label>
         {!hook && (
-          <div className="chips small-chips">
+          <div className="chips small-chips" role="group" aria-label="Idées d’accroche">
             {HOOK_IDEAS.map((h) => <button type="button" key={h} className="chip" onClick={() => setHook(h)}>{h}</button>)}
           </div>
         )}
@@ -325,7 +326,7 @@ export function MakeupForm({
 
       <fieldset>
         <legend>{info.products} ({productIds.length})</legend>
-        <input placeholder="Rechercher un produit…" value={productQuery} onChange={(e) => setProductQuery(e.target.value)} />
+        <input type="search" aria-label="Rechercher un produit" placeholder="Rechercher un produit…" value={productQuery} onChange={(e) => setProductQuery(e.target.value)} />
         <div className="product-picker">
           {filteredProducts.map((p) => (
             <label key={p.id} className="check">
@@ -357,19 +358,20 @@ export function MakeupForm({
           <input value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Vous en pensez quoi ?" />
         </label>
         {!question && (
-          <div className="chips small-chips">
+          <div className="chips small-chips" role="group" aria-label="Idées de question">
             {QUESTION_IDEAS.map((q) => <button type="button" key={q} className="chip" onClick={() => setQuestion(q)}>{q}</button>)}
           </div>
         )}
-        <pre className="caption">{caption}</pre>
+        <pre className="caption" aria-label="Aperçu de la description">{caption}</pre>
         <button type="button" className="chip copy-btn" onClick={copyCaption}>
           {copied ? <><Check size={16} /> Copiée</> : <><Copy size={16} /> Copier la description</>}
         </button>
+        <span className="sr-only" role="status">{copied ? 'Description copiée' : ''}</span>
       </fieldset>
 
       <label>Notes<textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} /></label>
 
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error" role="alert">{error}</p>}
       {initial.id && !initial.abandoned_at && (
         <button type="button" className="abandon-btn" onClick={toggleAbandon}>Abandonner ce contenu</button>
       )}
